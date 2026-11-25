@@ -34,7 +34,7 @@ class SubtractDark(BasePrimitive):
             mdname = get_master_name(tab, target_type)
             self.logger.info("*************** READING IMAGE: %s" % mdname)
             mdark = kcwi_fits_reader(
-                os.path.join(self.config.instrument.cwd, 'redux',
+                os.path.join(self.config.instrument.cwd, self.config.instrument.output_directory,
                              mdname))[0]
             # scale by exposure time
             fac = 1.0

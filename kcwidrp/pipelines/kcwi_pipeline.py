@@ -260,8 +260,8 @@ class Kcwi_pipeline(BasePipeline):
                                       "making_cube_started",        # icube
                                       "object_make_sky3D"),
         "object_make_sky3D":         ("MakeMasterSky3D",
-                                      "making_3d_sky_started",      #icube, "object_wavelengthcorr"
-                                      None),
+                                      "making_3d_sky_started",      #icube
+                                      "object_wavelengthcorr"),
         "object_wavelengthcorr":     ("WavelengthCorrections",
                                       "wavelength_correction_started",  # icubew
                                       "object_correct_dar"),

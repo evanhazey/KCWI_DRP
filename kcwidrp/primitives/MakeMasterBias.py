@@ -78,7 +78,7 @@ class MakeMasterBias(BaseImg):
             stackf.append(inbias)
             # using [0] drops the table and leaves just the image
             stack.append(kcwi_fits_reader(
-                os.path.join(self.context.config.instrument.cwd, 'redux',
+                os.path.join(self.context.config.instrument.cwd, self.context.config.instrument.output_directory,
                              inbias))[0])
 
         stacked = ccdproc.combine(stack, method=method, sigma_clip=True,

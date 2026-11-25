@@ -105,26 +105,26 @@ class MakeMasterFlat(BaseImg):
         wmf = mroot + '_wavemap.fits'
         self.logger.info("Reading image: %s" % wmf)
         wavemap = kcwi_fits_reader(
-            os.path.join(self.config.instrument.cwd, 'redux', wmf))[0]
+            os.path.join(self.config.instrument.cwd, self.context.config.instrument.output_directory, wmf))[0]
 
         # Slice map image
         slf = mroot + '_slicemap.fits'
         self.logger.info("Reading image: %s" % slf)
         slicemap = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', slf))[0]
+            self.config.instrument.cwd, self.context.config.instrument.output_directory, slf))[0]
 
         # Position map image
         pof = mroot + '_posmap.fits'
         self.logger.info("Reading image: %s" % pof)
         posmap = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', pof))[0]
+            self.config.instrument.cwd, self.context.config.instrument.output_directory, pof))[0]
 
         # Read in stacked flat image
         stname = strip_fname(stack_list[0]) + '_' + insuff + '.fits'
 
         self.logger.info("Reading image: %s" % stname)
         stacked = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', stname))[0]
+            self.config.instrument.cwd, self.context.config.instrument.output_directory, stname))[0]
         plab = " ".join(olab.split()[0:3]) + (
             " %d " % stacked.header['FRAMENO']
         ) + " ".join(olab.split()[4:])

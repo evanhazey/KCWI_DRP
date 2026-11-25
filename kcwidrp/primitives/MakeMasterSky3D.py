@@ -10,6 +10,7 @@ from kcwidrp.core.kcwi_plotting import save_plot
 from kcwidrp.core.kcwi_pkg_resources import get_resource_path
 import yaml
 from PIL import Image
+from bokeh.models import ColumnDataSource
 
 
 import os
@@ -894,8 +895,26 @@ class MakeMasterSky3D(BaseImg):
             pngpath, standev = plot_skystats(self, wavee=obswave, cleancubee=cleancube, noskysubb=noskysub, skyfnamm=skyfnam, zap_skysegg=zap_skyseg)
             full_pngpath = os.path.join(os.getcwd(), pngpath)
             print(full_pngpath)
-            p.image_url(url=[pngpath], x=0, y=1) #,w=1, h=1, anchor="bottom_left")
-            bokeh_plot(p, self.context.bokeh_session)
+            # Using the image_rgba method (does not work in bokeh server) #
+            #img = Image.open(full_pngpath).convert("RGBA")
+            #img = img.transpose(Image.FLIP_TOP_BOTTOM)
+            #img_array = np.array(img)
+            #w, h = img.size
+            #img_rgba = img_array.view(dtype=np.uint32).reshape((h, w))
+            #p.image_rgba(image=[img_rgba], x=0, y=0, dw=w, dh=h)
+            # Using image_url
+            p.image_url(url=[pngpath], x=1, y=1) #,w=1, h=1, anchor="bottom_left")
+            # Using image_url with local access 
+            #image_path = full_pngpath 
+            #source = ColumnDataSource(dict(url=[image_path]))
+            #p.image_url(url='url', x=0, y=1, w=self.config.instrument.plot_width, h=self.config.instrument.plot_height, source=source)
+            # Trying image server again 
+            #img_data = Image.open(full_pngpath).convert("RGBA")
+            #width, height = img_data.size
+            #img_array = np.array(img_data)
+            #img_rgba = img_array.view(dtype=np.uint32).reshape(height, width)
+            #img_rgba = np.flipud(img_rgba)
+            bokeh_plot(p, self.context.bokeh_session) #bokeh_plot(p, self.context.bokeh_session, x=0, y=1, dw=self.config.instrument.plot_width, dh=self.config.instrument.plot_height)
             if self.config.instrument.plot_level >= 2:
                 input("Next? <cr>: ")
             else:
@@ -916,7 +935,7 @@ class MakeMasterSky3D(BaseImg):
                       self.action.args.illum, self.action.args.grating,
                       self.action.args.ifuname)
                 pngpath, standev = plot_skystats(self, wavee=obswave, cleancubee=cleancube, noskysubb=noskysub, skyfnamm=skyfnam, zap_skysegg=zap_skyseg)
-                p.image_url(url=[pngpath], x=0, y=0, w=1, h=1, anchor="bottom_left")
+                p.image_url(url=[pngpath], x=1, y=1, w=1, h=1, anchor="bottom_left")
                 bokeh_plot(p, self.context.bokeh_session)
                 self.logger.info('Diagnostic plots generated and saved at: %s' % pngpath)
                 input("Next? <cr>: ")
@@ -928,7 +947,7 @@ class MakeMasterSky3D(BaseImg):
                       self.action.args.illum, self.action.args.grating,
                       self.action.args.ifuname)
                 pvarpath = plotvarcurves(zobj, skyfnamvar)
-                p.image_url(url=[pvarpath], x=0, y=0, w=1, h=1, anchor="bottom_left")
+                p.image_url(url=[pvarpath], x=1, y=1, w=1, h=1, anchor="bottom_left")
                 bokeh_plot(p, self.context.bokeh_session)
                 self.logger.info('Variance diagnostic plots generated and saved at: %s' % pvarpath)
                 input("Next? <cr>: ")

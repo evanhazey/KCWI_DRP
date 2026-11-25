@@ -1069,15 +1069,15 @@ def kcwi_fits_reader(file):
     if 'NOSKYSUB' in hdul:
         ccddata.noskysub = hdul['NOSKYSUB'].data
         read_imgs += 1
-    if 'Exposure Events' in hdul:
-        table = hdul['Exposure Events']
-        read_tabs += 1
     if 'PREZAP' in hdul:
         ccddata.prezap = hdul['PREZAP'].data
         read_imgs += 1
     if 'ZAPSKYMODEL' in hdul:
         ccddata.zapskymodel = hdul['ZAPSKYMODEL'].data
         read_imgs += 1
+    if 'Exposure Events' in hdul:
+        table = hdul['Exposure Events']
+        read_tabs += 1
     else:
         table = None
     # prepare for floating point

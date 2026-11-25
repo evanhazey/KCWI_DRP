@@ -232,6 +232,12 @@ class CorrectDar(BasePrimitive):
                 self.config.instrument.output_directory, delfn)
             if os.path.exists(full_path):
                 dew = kcwi_fits_reader(full_path)[0]
+                #Trimcube if ZAP was used for sky subtraction 
+                if (self.config.instrument.skysubmethod == '3D-PCA') or (self.config.instrument.skysubmethod == '2D-BSPLINE+3D-PCA'):
+                    dewhdr = dew.header
+                    dewwave = (np.arange(dewhdr['NAXIS3']) + 1 - dewhdr['CRPIX3']) * dewhdr['CD3_3'] + dewhdr['CRVAL3']
+                    dewwavegood_idx = np.where((dewwave >= wgoo0) & (dewwave <= wgoo1))[0]
+                    dew.data = dew.data[dewwavegood_idx]
                 output_del = np.zeros(
                     (image_size[0], image_size[1] + 2 * padding_y,
                      image_size[2] + 2 * padding_x), dtype=np.float64)

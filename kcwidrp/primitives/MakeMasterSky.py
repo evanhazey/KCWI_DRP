@@ -256,19 +256,19 @@ class MakeMasterSky(BaseImg):
         wmf = groot + '_wavemap.fits'
         self.logger.info("Reading image: %s" % wmf)
         wavemap = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', wmf))[0]
+            self.config.instrument.cwd, self.config.instrument.output_directory, wmf))[0]
 
         # Slice map image
         slf = groot + '_slicemap.fits'
         self.logger.info("Reading image: %s" % slf)
         slicemap = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', slf))[0]
+            self.config.instrument.cwd, self.config.instrument.output_directory, slf))[0]
 
         # Position map image
         pof = groot + '_posmap.fits'
         self.logger.info("Reading image: %s" % pof)
         posmap = kcwi_fits_reader(os.path.join(
-            self.config.instrument.cwd, 'redux', pof))[0]
+            self.config.instrument.cwd, self.config.instrument.output_directory, pof))[0]
         posmax = np.nanmax(posmap.data)
         posbuf = int(10. / self.action.args.xbinsize)
 

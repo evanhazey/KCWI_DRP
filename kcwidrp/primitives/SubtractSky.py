@@ -127,10 +127,10 @@ class SubtractSky(BasePrimitive):
 
         msname = strip_fname(skyfile) + '_' + target_type.lower() + ".fits"
         if os.path.exists(os.path.join(self.config.instrument.cwd,
-                                       'redux', msname)):
+                                       self.config.instrument.output_directory, msname)):
             self.logger.info("Reading image: %s" % msname)
             msky = kcwi_fits_reader(
-                os.path.join(self.config.instrument.cwd, 'redux',
+                os.path.join(self.config.instrument.cwd, self.config.instrument.output_directory,
                              msname))[0]
 
             # scale the sky?

@@ -71,7 +71,7 @@ class ExtractArcs(BasePrimitive):
         # All is ready
         original_filename = self.action.args.original_filename
         self.logger.info("Trace table found: %s" % original_filename)
-        # trace = read_table(tab=tab, indir='redux', suffix='trace')
+        # trace = read_table(tab=tab, indir=self.config.instrument.output_directory, suffix='trace')
         # Find  and read control points from continuum bars
         trace = read_table(
             input_dir=os.path.join(self.config.instrument.cwd,

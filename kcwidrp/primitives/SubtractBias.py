@@ -39,7 +39,7 @@ class SubtractBias(BasePrimitive):
             # mbname = master_bias_name(self.action.args.ccddata)
             self.logger.info("Reading image: %s" % mbname)
             mbias = kcwi_fits_reader(
-                os.path.join(self.context.config.instrument.cwd, 'redux',
+                os.path.join(self.context.config.instrument.cwd, self.context.config.instrument.output_directory,
                              mbname))[0]
 
             # do the subtraction

@@ -63,7 +63,7 @@ class FluxCalibrate(BasePrimitive):
             invsname = self.action.args.invsname
             self.logger.info("Reading invsens: %s" % invsname)
             hdul = pf.open(os.path.join(self.config.instrument.cwd,
-                                        'redux', invsname))
+                                        self.config.instrument.output_directory, invsname))
             mcal = hdul[0].data[1, :]
             mchdr = hdul[0].header
             hdul.close()
