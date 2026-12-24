@@ -708,17 +708,27 @@ class MakeMasterSky3D(BaseImg):
                 mod_og = models.Gaussian2D(amplitude=amp_og, x_mean=x_og, y_mean=y_og, x_stddev=xsigma_og, y_stddev=ysigma_og, theta=theta_og)
                 mod_fit = fitter(mod_og,  x, y, wl_clip)
                 #Take best fit parameters and turn into elliptical mask
-                growthfactor = 1.25 #=2.355 to convert sigma to fwhm, can use smaller factor too
-                x, y, xwidth, ywidth = mod_fit.x_mean.value, mod_fit.y_mean.value, mod_fit.x_stddev.value*growthfactor, mod_fit.y_stddev.value*growthfactor
+                x, y, xsigma, ysigma = mod_fit.x_mean.value, mod_fit.y_mean.value, mod_fit.x_stddev.value, mod_fit.y_stddev.value
+                #Check if xsigma and ysigma are physically reasonable 
+                if (xsigma > 0.5*wl_clip.shape[1]) or (ysigma > 0.5*wl_clip.shape[0]):
+                    self.logger.warning("The best-fit 2D Gaussian x and y-sigma are unphysical likely due to saturation. "
+                                        "Setting the x and ysigma to 0.5 of the whitelight image size. "
+                                        "Please check the mask and consider using a manual sky mask.")
+                    xsigma, ysigma = 0.5*wl_clip.shape[1], 0.5*wl_clip.shape[0]
+                elif (xsigma <= 0.25*wl_clip.shape[1]) or (ysigma <= 0.25*wl_clip.shape[0]):
+                    self.logger.warning("The best-fit 2D Gaussian x and y-sigma are unphysical small likely due to saturation. "
+                                        "Setting the x and ysigma to 0.33 of the whitelight image size. "
+                                        "Please check the mask and consider using a manual sky mask.")
+                    xsigma, ysigma = 0.33*wl_clip.shape[1], 0.33*wl_clip.shape[0]
                 center = center = PixCoord(x, y)
-                ellipse_reg = EllipsePixelRegion(center=center, width=xwidth, height=ywidth, angle=mod_fit.theta.value*u.radian)
+                ellipse_reg = EllipsePixelRegion(center=center, width=xsigma, height=ysigma, angle=mod_fit.theta.value*u.radian)
                 mask = ellipse_reg.to_mask(mode='center').to_image(shape=wl_clip.shape)
                 zapskymask = fits.PrimaryHDU(mask)
                 zapskymask.writeto(fnautomask, overwrite = True)
                 self.action.args.zap_skymask = fnautomask
                 self.logger.info("Continuum source xmean and ymean at (%.2f , %.2f),"
-                                "x_width= %.2f, y_width=%.2f, and theta=%.2f degrees"
-                                % (x, y, xwidth, ywidth, np.degrees(mod_fit.theta.value)))
+                                "x_sigma= %.2f, y_sigma=%.2f, and theta=%.2f degrees"
+                                % (x, y, xsigma, ysigma, np.degrees(mod_fit.theta.value)))
 
             #Are we masking a faint source and being given its box vertices positions?
             elif self.action.args.zap_use_faint_cont==True:

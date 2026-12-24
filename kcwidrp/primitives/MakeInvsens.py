@@ -78,6 +78,21 @@ class MakeInvsens(BasePrimitive):
                         if nstack <= 0:
                             self.logger.warning("Master cal already exists: %s"
                                                 % invsensf)
+                            #Update the proc table if needed
+                            target_type = 'INVSENS'
+                            tab = self.context.proctab.search_proctab(
+                                frame=self.action.args.ccddata, target_type=target_type,
+                                nearest=True)
+                            if len(tab) <= 0:
+                                self.logger.info("Updating proc table to reflect invsens and earea files")
+                                self.context.proctab.update_proctab(frame=self.action.args.ccddata,
+                                                            suffix='invsens',
+                                                            newtype='INVSENS',
+                                                            filename=self.action.args.name)
+                                self.context.proctab.update_proctab(frame=self.action.args.ccddata,
+                                                            suffix='ea',
+                                                            newtype='EAREA',
+                                                            filename=self.action.args.name)
                             return False
                         else:
                             os.unlink(invsensf)
